@@ -158,7 +158,12 @@ BQ.apps.then(function(list){
       if(/^(BR|HR|IMG|VIDEO|IFRAME|SVG|INPUT|SOURCE)$/i.test(e.tagName))return;
       if(!e.textContent.trim()&&!e.querySelector('img,video,iframe,svg,input,hr'))e.remove();
     });
-    [].slice.call(about.querySelectorAll('br')).forEach(function(b){if(!b.closest('p,li,td,th,pre,h1,h2,h3,h4,h5,h6'))b.remove()});
+    var BLK=/^(DIV|TABLE|P|H[1-6]|UL|OL|HR|BLOCKQUOTE|PRE|FIGURE|CENTER|SECTION)$/;
+    function nb(n,d){do{n=d?n.nextSibling:n.previousSibling}while(n&&(n.nodeType===8||(n.nodeType===3&&!n.textContent.trim())||n.nodeName==='BR'));return n}
+    [].slice.call(about.querySelectorAll('br')).forEach(function(b){
+      var p=nb(b,0),n=nb(b,1);
+      if((!p||BLK.test(p.nodeName))&&(!n||BLK.test(n.nodeName)))b.remove();
+    });
     var f=about.firstElementChild;while(f&&f.tagName==='HR'){f.remove();f=about.firstElementChild}
     about.querySelectorAll('hr+hr').forEach(function(e){e.remove()});
   }
