@@ -137,7 +137,9 @@ window.BQ={
     });
   },
   rel:function(repo){return cached(API+repo+'/releases?per_page=100',36e5)},
-  stable:function(rs){return rs.filter(function(r){return !r.prerelease&&!r.draft})},
+  stable:function(rs){return rs.filter(function(r){return !r.prerelease&&!r.draft&&!/^android-/i.test(r.tag_name)})},
+  android:function(rs){return rs.filter(function(r){return !r.draft&&/^android-/i.test(r.tag_name)})},
+  dl:function(r){return(r.assets||[]).reduce(function(n,x){return n+(x.download_count||0)},0)},
   stats:function(repo){
     return Promise.all([cached(API+repo,216e5),BQ.rel(repo).catch(function(){return[]})]).then(function(a){
       var d=0,st=BQ.stable(a[1]),l=a[0].license&&a[0].license.spdx_id;

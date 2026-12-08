@@ -212,3 +212,29 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 @keyframes dedtw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.95;transform:scale(1.25)}}
 @media(max-width:520px){.ded-in{padding:52px 20px 44px}.ded-in::before{inset:10px}}
 @media(prefers-reduced-motion:reduce){.ded,.ded .nm,.ded .orn svg,.ded .sp{animation:none}.ded .sp{opacity:.6}}
+
+.readme p,.readme ul,.readme ol{margin:.6em 0}
+.readme h2{margin:1.2em 0 .4em}.readme h3{margin:1em 0 .4em}
+.readme hr{margin:16px 0}
+.readme div[align=center]{margin:.5em 0}
+.readme .shots{margin:16px 0 6px}
+.panel.readme{padding-top:20px;padding-bottom:20px}
+.tabs{display:flex;gap:4px;padding:4px;margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);width:max-content;max-width:100%}
+.tabs button{font:500 15px Inter,sans-serif;padding:9px 20px;border:0;border-radius:10px;background:none;color:var(--muted);cursor:pointer}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vsum{color:var(--muted);font-size:14px;margin:0 0 8px}.vsum b{color:var(--text);font-weight:600}
+.vr{margin:0;border-top:1px solid var(--line)}.vr:first-of-type{border-top:0}
+.vr summary{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:14px 4px;cursor:pointer;list-style:none;color:var(--text);font-size:15px;font-weight:400}
+.vr summary::-webkit-details-marker{display:none}
+.vr summary::before{content:"\203A";display:inline-block;width:16px;font-size:22px;line-height:1;color:var(--muted);transition:transform .2s}
+.vr[open] summary::before{transform:rotate(90deg)}
+.vr summary:hover .vn{color:var(--accent)}
+.vn{font:600 17px Fraunces,Georgia,serif}
+.vm{margin-left:auto;display:flex;gap:16px;align-items:center;color:var(--muted);font-size:13px}
+.vm b{color:var(--text);font-weight:600}
+.vb{padding:0 4px 18px 26px}
+.vb .doc{font-size:15px;padding:0 0 12px}
+@media(max-width:600px){.vm{margin-left:26px;width:100%}.vb{padding-left:4px}.tabs{width:100%}.tabs button{flex:1}}
+
