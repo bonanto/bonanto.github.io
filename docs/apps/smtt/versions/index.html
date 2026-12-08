@@ -43,19 +43,51 @@ BQ.apps.then(function(list){
   if(!a){root.innerHTML='<div class="panel" style="margin-top:64px"><h2>App not found</h2><p><a href="/software.html" class="btn sm">All software</a></p></div>';return}
   document.title='Version History · '+a.name;
   root.innerHTML='<div class="crumb"><a href="/software.html">Software</a> / <a href="'+BQ.u.app(a.id)+'">'+BQ.esc(a.name)+'</a> / Version History</div>'
-    +'<div class="hero" style="padding:20px 0 24px"><h1 style="margin:0">'+BQ.esc(a.name)+' <em>versions</em></h1></div><div class="panel"><div id="rels">Loading releases...</div></div>';
+    +'<div class="hero" style="padding:20px 0 24px"><h1 style="margin:0">'+BQ.esc(a.name)+' <em>versions</em></h1></div><div class="panel"><div class="tabs" id="tabs" role="tablist" hidden></div><div id="rels">Loading releases...</div></div>';
+  var NAMES={windows:'Windows',android:'Android'};
+  function item(r,i){
+    var as=(r.assets||[]).map(function(x){return '<a class="btn sm primary" href="'+BQ.esc(x.browser_download_url)+'">↓ '+BQ.esc(x.name)+' ('+BQ.size(x.size)+')</a>'}).join(''),b=BQ.build(r.tag_name),tag=encodeURIComponent(r.tag_name);
+    if(a.source)as+='<a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+tag+'.zip">Source (.zip)</a><a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+tag+'.tar.gz">Source (.tar.gz)</a>';
+    return '<details class="vr"'+(i?'':' open')+'><summary><span class="vn">'+BQ.esc(r.name||r.tag_name)+'</span>'+(i?'':'<span class="tag k">Latest</span>')+(r.prerelease?'<span class="tag">Pre-release</span>':'')+(b?'<span class="tag">Build '+BQ.esc(b)+'</span>':'')
+      +'<span class="vm"><span title="Downloads of this version">↓ <b>'+BQ.dl(r).toLocaleString()+'</b></span><time>'+BQ.date(r.published_at)+'</time></span></summary>'
+      +'<div class="vb"><div class="doc" data-body="'+(r.body?'1':'')+'">'+(r.body?'<p>Loading...</p>':'<p>No description provided.</p>')+'</div><div class="assets">'+(as||'<span class="tag">No downloads attached</span>')+'</div></div></details>';
+  }
   BQ.rel(a.repo).then(function(rs){
-    rs=BQ.stable(rs);var box=document.getElementById('rels');
-    if(!rs.length){box.textContent='No releases published yet.';return}
-    Promise.all(rs.map(function(r){return BQ.render(r.body||'',{id:a.id,repo:a.repo,src:{ref:'HEAD'}})})).then(function(bodies){
-      box.innerHTML=rs.map(function(r,i){
-        var as=(r.assets||[]).map(function(x){return '<a class="btn sm primary" href="'+BQ.esc(x.browser_download_url)+'">↓ '+BQ.esc(x.name)+' ('+BQ.size(x.size)+')</a>'}).join('');
-        if(a.source)as+='<a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+encodeURIComponent(r.tag_name)+'.zip">Source (.zip)</a><a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+encodeURIComponent(r.tag_name)+'.tar.gz">Source (.tar.gz)</a>';
-        return '<article class="rel"><div class="rh"><h3>'+BQ.esc(r.name||r.tag_name)+'</h3>'+(i?'':'<span class="tag k">Latest</span>')+'<time>'+BQ.date(r.published_at)+'</time></div>'
-          +'<details><summary>Changelog</summary><div class="doc" style="padding:10px 0">'+(bodies[i]||'<p>No description provided.</p>')+'</div></details>'
-          +'<div class="assets">'+(as||'<span class="tag">No downloads attached</span>')+'</div></article>';
-      }).join('');
-    });
+    var sets={windows:BQ.stable(rs),android:BQ.android(rs)},keys=['windows','android'].filter(function(k){return sets[k].length}),box=document.getElementById('rels'),tabs=document.getElementById('tabs');
+    if(!keys.length){box.textContent='No releases published yet.';return}
+    box.innerHTML=keys.map(function(k){
+      var rl=sets[k],tot=rl.reduce(function(n,r){return n+BQ.dl(r)},0);
+      return '<div class="vp" id="p-'+k+'" role="tabpanel" hidden><p class="vsum"><b>'+rl.length+'</b> '+(rl.length===1?'version':'versions')+' · ↓ <b>'+tot.toLocaleString()+'</b> downloads</p>'+rl.map(item).join('')+'</div>';
+    }).join('');
+    var panels={};keys.forEach(function(k){panels[k]=document.getElementById('p-'+k)});
+    function fill(d){
+      var el=d.querySelector('.doc');if(!el||el.dataset.done||!el.dataset.body)return;
+      el.dataset.done='1';
+      var k=d.closest('.vp').id.slice(2),i=[].indexOf.call(panels[k].querySelectorAll('details'),d),r=sets[k][i];
+      BQ.render(r.body||'',{id:a.id,repo:a.repo,src:{ref:'HEAD'}}).then(function(x){el.innerHTML=x||'<p>No description provided.</p>'}).catch(function(){el.innerHTML='<p>Could not render the changelog. <a href="'+BQ.esc(r.html_url)+'">View on GitHub</a></p>'});
+    }
+    box.addEventListener('toggle',function(e){if(e.target.open)fill(e.target)},true);
+    function show(k,push){
+      if(!panels[k])k=keys[0];
+      keys.forEach(function(x){
+        panels[x].hidden=x!==k;
+        var t=document.getElementById('t-'+x);if(t){t.setAttribute('aria-selected',x===k);t.tabIndex=x===k?0:-1}
+      });
+      var d=panels[k].querySelector('details[open]');if(d)fill(d);
+      if(push&&keys.length>1)history.replaceState(null,'','#'+k);
+    }
+    if(keys.length>1){
+      tabs.innerHTML=keys.map(function(k){return '<button type="button" role="tab" id="t-'+k+'" aria-controls="p-'+k+'">'+NAMES[k]+' <small>('+sets[k].length+')</small></button>'}).join('');
+      tabs.hidden=false;
+      tabs.onclick=function(e){var t=e.target.closest('button');if(t)show(t.id.slice(2),true)};
+      tabs.onkeydown=function(e){
+        var i=keys.indexOf(document.activeElement.id.slice(2));
+        if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'||i<0)return;
+        var n=keys[(i+(e.key==='ArrowRight'?1:keys.length-1))%keys.length];show(n,true);document.getElementById('t-'+n).focus();
+      };
+      window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+    }
+    show(location.hash.slice(1),false);
   }).catch(function(){document.getElementById('rels').innerHTML='Could not load releases. <a href="https://github.com/'+a.repo+'/releases" style="text-decoration:underline">View on GitHub</a>.'});
 });
 </script>
