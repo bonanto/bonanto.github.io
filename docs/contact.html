@@ -43,6 +43,7 @@
 <div class="val" id="chan" hidden><h4>News and updates</h4><p>Join the Telegram channel for release news. Other subscribers cannot see you.</p><p style="margin-top:12px"><a class="btn sm" id="chanl" href="#">Join the channel</a></p></div>
 </div>
 <div class="panel" id="ratep" hidden><h2>Rate an app</h2><p class="sub">Sign in with Google or GitHub to rate or review an app.</p><div class="row2"><div class="fld"><label for="rapp">App</label><select id="rapp"></select></div><div class="fld"><label>Your rating</label><span id="rstars"></span></div></div></div>
+<div class="panel" id="thr" hidden></div>
 <div class="panel" id="form">
 <h2>Send a message</h2>
 <p class="sub" style="margin-bottom:20px">No login needed. Your message is delivered only to me. It is never published, and I never need your phone number.</p>
@@ -67,6 +68,7 @@
 <script src="/assets/config.js"></script>
 <script src="/assets/site.js"></script>
 <script src="/assets/reviews.js"></script>
+<script src="/assets/thread.js"></script>
 <script>
 (function(){
 var C=window.BQ_CONFIG||{},f=document.getElementById('cf'),soon=document.getElementById('soon'),t0=Date.now(),wid=null;
@@ -106,7 +108,7 @@ f.onsubmit=function(e){
   fetch(C.contactEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:$('topic').value,app:sel.value,name:$('fname').value,reply:$('reply').value,message:msg.value,website:$('website').value,t:Date.now()-t0,token:tok})})
   .then(function(r){return r.json().catch(function(){return{ok:false}})})
   .then(function(j){
-    if(j.ok){f.reset();cnt.textContent='0 / 2000';show('ok','Your message was sent. I will reply to your email.',j.link)}
+    if(j.ok){f.reset();cnt.textContent='0 / 2000';show('ok','Your message was sent. I will reply to your email.'+(j.thread?' You can also follow the conversation in the box above the form.':''),j.link);if(j.thread&&j.key&&window.BQT)BQT.save(j.thread,j.key)}
     else show('err',j.error||'Could not send. Please email me instead.');
   })
   .catch(function(){show('err','Could not send. Please email me instead.')})
