@@ -122,7 +122,7 @@
     ui.copy = el('button', 'btn sm', 'Copy private link'); ui.copy.type = 'button';
     ui.fg = el('button', 'btn sm', 'Forget'); ui.fg.type = 'button';
     [ui.tg, mail, ui.copy, ui.fg].forEach(function (b) { acts.appendChild(b); });
-    var fine = el('p', 'fine', 'The private link opens this conversation on any device, so keep it private. Conversations on this site are removed 30 days after the last message; Telegram keeps its own copy. Sending the form again starts a new conversation.');
+    var fine = el('p', 'fine', 'The private link opens this conversation on any device, so keep it private. Messages on this site are removed 30 days after the last message; Telegram keeps its own copy. Keep your ticket number to find this conversation again. Sending the form again starts a new conversation.');
     [ph, ui.rfr, ui.meter, ui.list, ui.nt, ui.cmp, ui.stop, acts, fine].forEach(function (x) { box.appendChild(x); });
 
     function send() {
