@@ -46,9 +46,10 @@ BQ.apps.then(function(list){
   BQ.rel(a.repo).then(function(rs){
     rs=BQ.stable(rs);var box=document.getElementById('rels');
     if(!rs.length){box.textContent='No releases published yet.';return}
-    Promise.all(rs.map(function(r){return BQ.render(r.body||'',{id:a.id,repo:a.repo,src:{ref:'HEAD'}})})).then(function(bodies){
+    var dc={};
+    BQ.counts().then(function(c){dc=(c[a.id]||{}).tags||{}}).catch(function(){}).then(function(){return Promise.all(rs.map(function(r){return BQ.render(r.body||'',{id:a.id,repo:a.repo,src:{ref:'HEAD'}})}))}).then(function(bodies){
       box.innerHTML=rs.map(function(r,i){
-        var as=(r.assets||[]).map(function(x){return '<a class="btn sm primary" href="'+BQ.esc(x.browser_download_url)+'">↓ '+BQ.esc(x.name)+' ('+BQ.size(x.size)+')</a>'}).join('');
+        var as=(r.assets||[]).map(function(x){var n=((dc[r.tag_name]||{}).files||{})[x.name];return '<a class="btn sm primary" href="'+BQ.esc(x.browser_download_url)+'">↓ '+BQ.esc(x.name)+' ('+BQ.size(x.size)+(n?' · '+BQ.fmt(n)+' downloads':'')+')</a>'}).join('');
         if(a.source)as+='<a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+encodeURIComponent(r.tag_name)+'.zip">Source (.zip)</a><a class="btn sm" href="https://github.com/'+a.repo+'/archive/refs/tags/'+encodeURIComponent(r.tag_name)+'.tar.gz">Source (.tar.gz)</a>';
         return '<article class="rel"><div class="rh"><h3>'+BQ.esc(r.name||r.tag_name)+'</h3>'+(i?'':'<span class="tag k">Latest</span>')+'<time>'+BQ.date(r.published_at)+'</time></div>'
           +'<details><summary>Changelog</summary><div class="doc" style="padding:10px 0">'+(bodies[i]||'<p>No description provided.</p>')+'</div></details>'

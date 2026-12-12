@@ -163,7 +163,7 @@ BQ.apps.then(function(list){
   if(window.BQR)BQR.mount(a);
   if(!a.repo)return;
   BQ.stats(a.repo).then(function(s){
-    var t='';if(s.stars)t+='<span>★ <b>'+BQ.fmt(s.stars)+'</b></span>';if(s.downloads)t+='<span>↓ <b>'+BQ.fmt(s.downloads)+'</b> downloads</span>';
+    var t='';if(s.stars)t+='<span>★ <b>'+BQ.fmt(s.stars)+'</b></span>';if(s.downloads)t+='<span>↓ <b>'+BQ.fmt(s.downloads)+'</b> downloads</span>';t+=BQ.plat(s.platforms);
     document.getElementById('st').innerHTML=t;
     if(!a.license&&s.license){
       tg.insertAdjacentHTML('beforeend',licTag(s.license));
