@@ -58,7 +58,7 @@ function loginButtons(app,rating){
 function signin(b,app,rating){
   b.innerHTML='';
   b.appendChild(el('h3','','Sign in to continue'));
-  b.appendChild(el('p','sub','Signing in only confirms you are a real person, so each person can leave one review per app. Your email is never shown, and it is not kept unless you choose the newsletter.'));
+  b.appendChild(el('p','sub','Signing in only confirms you are a real person, so each person can leave one review per app. Your email is never shown.'));
   b.appendChild(loginButtons(app,rating));
   var c=el('button','btn sm','Cancel');c.type='button';c.style.marginTop='14px';c.onclick=b.close;
   b.appendChild(c);
@@ -66,7 +66,7 @@ function signin(b,app,rating){
 function form(b,app,rating,mine,me,done){
   b.innerHTML='';
   b.appendChild(el('h3','',mine?'Edit your public review':'Add a Public Review'));
-  b.appendChild(el('p','fine','This is a public review. Your name and profile picture may be seen by other visitors. We never publish your email address. It is used only for the newsletter, if you opt in.'));
+  b.appendChild(el('p','fine','This is a public review. Your name and profile picture may be seen by other visitors. We never publish your email address.'));
   var sh=el('div');b.appendChild(sh);
   var st=stars(sh,rating||(mine&&mine.rating)||0);
   var f1=el('div','fld');f1.style.marginTop='14px';
@@ -160,6 +160,7 @@ function mount(a){
         h.appendChild(w);h.appendChild(el('time','',BQ.date(r.updated*1000)));
         c.appendChild(h);
         if(r.text){c.appendChild(el('p','',r.text));c.title='Click to read more';c.onclick=function(){c.classList.toggle('open')}}
+        (r.replies||[]).forEach(function(p){var q=el('div','rpl');q.appendChild(el('b','','Admin: Bonanto'));q.appendChild(el('p','',p.text));c.appendChild(q)});
         g.appendChild(c);
       });
       if(j.reviews.length)rv.appendChild(g);
