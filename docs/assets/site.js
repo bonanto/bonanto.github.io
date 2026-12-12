@@ -36,6 +36,8 @@ function load(src){return new Promise(function(res,rej){var s=document.createEle
 var libs=null;
 function needLibs(){return libs||(libs=load('https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js').then(function(){return load('https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js')}))}
 var API='https://api.github.com/repos/';
+var DLAPI='https://bonanto-contact.skb92-apll.workers.dev/api/downloads';
+var ICONS={Windows:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',Android:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',Linux:'<path d="M5 7l5 5-5 5M12 17h7"/>'};
 var ONERR="this.replaceWith(Object.assign(document.createElement('a'),{href:this.src,textContent:'[image]'}))";
 
 function drop(i){var a=i.closest('a');(a&&a.querySelectorAll('img').length===1&&!a.textContent.trim()?a:i).remove()}
@@ -140,11 +142,17 @@ window.BQ={
   stable:function(rs){return rs.filter(function(r){return !r.prerelease&&!r.draft&&!/^android-/i.test(r.tag_name)})},
   android:function(rs){return rs.filter(function(r){return !r.draft&&/^android-/i.test(r.tag_name)})},
   dl:function(r){return(r.assets||[]).reduce(function(n,x){return n+(x.download_count||0)},0)},
+  counts:function(){return cached(DLAPI,6e4).then(function(j){return j.apps||{}})},
+  plat:function(p){
+    return Object.keys(p||{}).sort().reverse().map(function(k){
+      return '<span title="'+BQ.esc(k)+' downloads" aria-label="'+BQ.esc(k)+' downloads"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px" aria-hidden="true">'+(ICONS[k]||'')+'</svg> <b>'+BQ.fmt(p[k])+'</b></span>';
+    }).join('');
+  },
   stats:function(repo){
-    return Promise.all([cached(API+repo,216e5),BQ.rel(repo).catch(function(){return[]})]).then(function(a){
-      var d=0,st=BQ.stable(a[1]),l=a[0].license&&a[0].license.spdx_id;
-      a[1].forEach(function(r){(r.assets||[]).forEach(function(x){d+=x.download_count||0})});
-      return{stars:a[0].stargazers_count,downloads:d,updated:st[0]?st[0].published_at:null,version:st[0]?BQ.ver(st[0].tag_name):null,license:l&&l!=='NOASSERTION'?l:null};
+    return Promise.all([cached(API+repo,216e5),BQ.rel(repo).catch(function(){return[]}),BQ.counts().catch(function(){return{}}),BQ.apps]).then(function(a){
+      var st=BQ.stable(a[1]),l=a[0].license&&a[0].license.spdx_id;
+      var app=a[3].filter(function(x){return x.repo===repo})[0],c=(app&&a[2][app.id])||{};
+      return{stars:a[0].stargazers_count,downloads:c.total||0,platforms:c.platforms||{},updated:st[0]?st[0].published_at:null,version:st[0]?BQ.ver(st[0].tag_name):null,license:l&&l!=='NOASSERTION'?l:null};
     });
   },
   card:function(a){
